@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ভিডিও দেখে আনন্দ করো</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#111;font-family:Arial,"Noto Sans Bengali",sans-serif}
+body{padding-bottom:70px}
+.top{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:#fff;position:sticky;top:0;z-index:20;border-bottom:1px solid #eee}
+.brand{font-size:21px;font-weight:800;display:flex;align-items:center;gap:7px}
+.logo{width:38px;height:28px;border-radius:8px;background:#ff1744;display:grid;place-items:center;color:#fff;font-size:18px}
+.topicons{display:flex;gap:18px;align-items:center}
+.iconbtn{border:0;background:none;font-size:28px;line-height:1;padding:0;cursor:pointer}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:10px 12px;white-space:nowrap;scrollbar-width:none;background:#fff}
+.categories::-webkit-scrollbar{display:none}
+.chip{border:0;background:#f0f1f2;padding:10px 17px;border-radius:11px;font-size:15px;font-weight:600}
+.chip.active{background:#111;color:#fff}
+.feed{max-width:900px;margin:auto}
+.card{background:#fff;border-bottom:8px solid #f4f4f4;padding-bottom:12px}
+.media{width:100%;aspect-ratio:16/9;background:#111;position:relative}
+.media video{width:100%;height:100%;object-fit:cover;display:block}
+.meta{padding:11px 14px}
+.title{font-size:17px;font-weight:700;line-height:1.35}
+.small{color:#666;font-size:13px;margin-top:6px}
+.actions{display:flex;gap:8px;padding:0 14px}
+.action{border:0;background:#f2f2f2;border-radius:20px;padding:8px 13px}
+.bottom{position:fixed;left:0;right:0;bottom:0;height:68px;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;align-items:center;z-index:50}
+.nav{border:0;background:none;font-size:12px;color:#111;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav span{font-size:25px}
+.plus{width:48px;height:40px;border-radius:13px;background:#eee;font-size:28px;line-height:36px}
+.panel{display:none;position:fixed;inset:0;background:#fff;z-index:80;padding:20px;overflow:auto}
+.panel h2{margin-top:10px}
+.panel form{display:grid;gap:12px;max-width:550px;margin:auto}
+.panel input,.panel textarea,.panel select{padding:12px;border:1px solid #ccc;border-radius:9px;font-size:15px}
+.primary{background:#111;color:#fff;border:0;padding:12px;border-radius:9px}
+.close{background:#eee;border:0;padding:10px;border-radius:9px}
+.chatbox{display:none;position:fixed;right:14px;bottom:78px;width:min(360px,calc(100vw - 28px));height:480px;background:#fff;z-index:70;border-radius:16px;box-shadow:0 5px 30px #0004;overflow:hidden;border:1px solid #ddd}
+.chathead{background:#111;color:#fff;padding:14px;display:flex;justify-content:space-between}
+.messages{height:365px;overflow:auto;padding:10px;background:#f5f5f5}
+.msg{background:#fff;padding:9px;border-radius:10px;margin:7px 0}
+.reply{background:#e8f0ff;margin-left:25px}
+.chatform{display:flex;gap:5px;padding:8px}
+.chatform input{flex:1;border:1px solid #ddd;border-radius:18px;padding:9px}
+.chatform button{border:0;background:#111;color:#fff;border-radius:18px;padding:9px 14px}
+.empty{text-align:center;padding:50px 20px;color:#777}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><div class="logo">▶</div>ভিডিও দেখে আনন্দ করো</div>
+  <div class="topicons">
+    <button class="iconbtn" onclick="openChat()" title="Customer Help">♧</button>
+    <button class="iconbtn" onclick="alert('নোটিফিকেশন শিগগিরই যোগ হবে')">♧</button>
+    <button class="iconbtn" onclick="searchVideos()">⌕</button>
+  </div>
+</header>
+
+<nav class="categories">
+  <button class="chip active" onclick="filterCat('All',this)">সব</button>
+  <button class="chip" onclick="filterCat('Hyped',this)">Hyped</button>
+  <button class="chip" onclick="filterCat('News',this)">News</button>
+  <button class="chip" onclick="filterCat('Music',this)">Music</button>
+  <button class="chip" onclick="filterCat('Live',this)">Live</button>
+  <button class="chip" onclick="filterCat('Mixes',this)">Mixes</button>
+</nav>
+
+<main id="feed" class="feed"></main>
+
+<div id="uploadPanel" class="panel">
+  <h2>ভিডিও Upload</h2>
+  <form id="uploadForm">
+    <input name="title" placeholder="ভিডিওর নাম" required>
+    <textarea name="description" placeholder="ভিডিওর Description" rows="4"></textarea>
+    <select name="category">
+      <option>News</option><option>Hyped</option><option>Music</option><option>Live</option><option>Mixes</option>
+    </select>
+    <input name="video" type="file" accept="video/*" required>
+    <button class="primary">ভিডিও Upload করুন</button>
+    <button type="button" class="close" onclick="closeUpload()">বন্ধ করুন</button>
+    <div id="uploadStatus"></div>
+  </form>
+</div>
+
+<div id="chatbox" class="chatbox">
+  <div class="chathead"><b>Customer Help Service</b><button onclick="closeChat()" style="border:0;background:none;color:#fff">✕</button></div>
+  <div id="messages" class="messages"></div>
+  <form id="chatform" class="chatform">
+    <input id="chatinput" placeholder="আপনার মেসেজ লিখুন..." required>
+    <button>Send</button>
+  </form>
+</div>
+
+<nav class="bottom">
+  <button class="nav" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>⌂</span>Home</button>
+  <button class="nav" onclick="alert('Shorts/Reels বিভাগ')"><span>▷</span>Shorts</button>
+  <button class="nav" onclick="openUpload()"><span class="plus">＋</span></button>
+  <button class="nav" onclick="alert('Subscriptions বিভাগ')"><span>▣</span>Subscriptions</button>
+  <button class="nav" onclick="alert('You / Profile বিভাগ')"><span>●</span>You</button>
+</nav>
+
+<script>
+let allVideos=[], currentCat="All", seen=new Set();
+
+const feed=document.getElementById("feed");
+const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+async function loadVideos(){
+  allVideos=await (await fetch("/api/videos")).json();
+  render();
+}
+function render(){
+  const list=currentCat==="All"?allVideos:allVideos.filter(v=>v.category===currentCat);
+  if(!list.length){feed.innerHTML='<div class="empty">এখনো কোনো ভিডিও নেই। নিচের ＋ বাটনে চাপ দিয়ে ভিডিও Upload করুন।</div>';return}
+  feed.innerHTML=list.map(v=>`
+    <article class="card">
+      <div class="media">
+        <video src="/uploads/${encodeURIComponent(v.filename)}" controls playsinline preload="metadata" data-id="${v.id}"></video>
+      </div>
+      <div class="meta">
+        <div class="title">${esc(v.title)}</div>
+        <div class="small">${esc(v.description)}</div>
+        <div class="small">${esc(v.category)} · 👁 ${v.views} views</div>
+      </div>
+      <div class="actions">
+        <button class="action" onclick="likeVideo(${v.id},this)">❤️ ${v.likes}</button>
+        <button class="action" onclick="commentVideo(${v.id})">💬 Comment</button>
+        <button class="action" onclick="shareVideo()">↗ Share</button>
+      </div>
+    </article>`).join("");
+  document.querySelectorAll("video[data-id]").forEach(v=>{
+    v.addEventListener("play",()=>{if(!seen.has(v.dataset.id)){seen.add(v.dataset.id);fetch("/api/videos/"+v.dataset.id+"/view",{method:"POST"})}});
+  });
+}
+function filterCat(cat,btn){
+  currentCat=cat;
+  document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+}
+async function likeVideo(id,btn){
+  const x=await (await fetch("/api/videos/"+id+"/like",{method:"POST"})).json();
+  btn.textContent="❤️ "+x.likes;
+}
+async function commentVideo(id){
+  const text=prompt("আপনার কমেন্ট লিখুন");
+  if(!text)return;
+  await fetch("/api/videos/"+id+"/comments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
+  alert("কমেন্ট যোগ হয়েছে");
+}
+function shareVideo(){
+  if(navigator.share) navigator.share({title:"ভিডিও দেখে আনন্দ করো",url:location.href});
+  else navigator.clipboard.writeText(location.href).then(()=>alert("লিংক কপি হয়েছে"));
+}
+function searchVideos(){
+  const q=prompt("ভিডিও খুঁজুন");
+  if(q===null)return;
+  const s=q.trim().toLowerCase();
+  if(!s){render();return}
+  const old=allVideos;
+  const found=old.filter(v=>(v.title+" "+v.description).toLowerCase().includes(s));
+  feed.innerHTML=found.length?found.map(v=>`<article class="card"><div class="media"><video src="/uploads/${encodeURIComponent(v.filename)}" controls playsinline></video></div><div class="meta"><div class="title">${esc(v.title)}</div><div class="small">${esc(v.description)}</div></div></article>`).join(""):'<div class="empty">ভিডিও পাওয়া যায়নি।</div>';
+}
+function openUpload(){document.getElementById("uploadPanel").style.display="block"}
+function closeUpload(){document.getElementById("uploadPanel").style.display="none"}
+document.getElementById("uploadForm").onsubmit=async e=>{
+  e.preventDefault();
+  const st=document.getElementById("uploadStatus");st.textContent="Upload হচ্ছে...";
+  const r=await fetch("/api/videos",{method:"POST",body:new FormData(e.target)});
+  const x=await r.json();
+  if(!r.ok){st.textContent=x.error||"Upload failed";return}
+  e.target.reset();st.textContent="";closeUpload();loadVideos();
+};
+function openChat(){document.getElementById("chatbox").style.display="block";loadChat()}
+function closeChat(){document.getElementById("chatbox").style.display="none"}
+async function loadChat(){
+  const d=await (await fetch("/api/chats")).json();
+  document.getElementById("messages").innerHTML=d.map(x=>`<div class="msg"><b>${esc(x.user_name)}</b><br>${esc(x.message)}</div>${x.admin_reply?`<div class="msg reply"><b>Support</b><br>${esc(x.admin_reply)}</div>`:""}`).join("");
+}
+document.getElementById("chatform").onsubmit=async e=>{
+  e.preventDefault();const input=document.getElementById("chatinput"),m=input.value.trim();if(!m)return;
+  await fetch("/api/chats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_name:"Guest",message:m})});
+  input.value="";loadChat();
+};
+loadVideos();
+</script>
+</body>
+</html>
